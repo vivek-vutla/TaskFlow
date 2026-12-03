@@ -3,6 +3,9 @@ import dotenv from 'dotenv';
 import express from 'express';
 import helmet from 'helmet';
 import taskRoutes from './routes/taskRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import { getUsers } from './controllers/authController.js';
+import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 dotenv.config();
@@ -18,7 +21,9 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'TaskFlow API' });
 });
 
-app.use('/api/tasks', taskRoutes);
+app.use('/api/auth', authRoutes);
+app.get('/api/users', authenticate, getUsers);
+app.use('/api/tasks', authenticate, taskRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

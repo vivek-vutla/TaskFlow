@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/controllers/taskController.js"
+    "check": "node --check src/server.js && node --check src/controllers/taskController.js && node --check src/controllers/authController.js && node --check src/controllers/commentController.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

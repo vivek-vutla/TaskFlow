@@ -1,4 +1,4 @@
-import { CalendarDays, Check, CheckCircle2, Circle, Clock3, Edit3, ListChecks, Plus, SearchX, Trash2 } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, Circle, Clock3, Edit3, ListChecks, MessageCircle, Plus, SearchX, Trash2 } from 'lucide-react';
 
 const statusLabels = {
   pending: 'To do',
@@ -33,6 +33,8 @@ export default function MyTasksPage({
   onEdit,
   onDelete,
   onStatusChange,
+  onOpenDetails,
+  currentUser,
   hasSearch,
 }) {
   const completed = allTasks.filter((task) => task.status === 'completed').length;
@@ -110,10 +112,10 @@ export default function MyTasksPage({
                   </button>
                   <div>
                     <div className="task-list-title-line">
-                      <h3>{task.title}</h3>
+                      <button type="button" onClick={() => onOpenDetails(task)}><h3>{task.title}</h3></button>
                       <span className={`category-badge category-${task.category.toLowerCase().replace(/\s+/g, '-')}`}>{task.category}</span>
                     </div>
-                    <p>{task.description || 'No description added yet.'}</p>
+                    <p>{task.description || 'No description added yet.'}{task.assignee_name ? ` · Assigned to ${task.assignee_name}` : ''}</p>
                   </div>
                 </div>
                 <div className="task-list-cell" data-label="Status">
@@ -129,8 +131,9 @@ export default function MyTasksPage({
                   <span className={`priority priority-${task.priority}`}><i />{task.priority}</span>
                 </div>
                 <div className="task-row-actions">
-                  <button type="button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}><Edit3 size={17} /></button>
-                  <button className="delete" type="button" onClick={() => onDelete(task)} aria-label={`Delete ${task.title}`}><Trash2 size={17} /></button>
+                  <button type="button" onClick={() => onOpenDetails(task)} aria-label={`Open discussion for ${task.title}`}><MessageCircle size={17} /><small>{Number(task.comment_count) || 0}</small></button>
+                  {Number(task.owner_id) === Number(currentUser.id) && <button type="button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}><Edit3 size={17} /></button>}
+                  {Number(task.owner_id) === Number(currentUser.id) && <button className="delete" type="button" onClick={() => onDelete(task)} aria-label={`Delete ${task.title}`}><Trash2 size={17} /></button>}
                 </div>
               </article>
             ))}

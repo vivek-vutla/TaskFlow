@@ -15,6 +15,10 @@ export function errorHandler(error, _req, res, _next) {
     return res.status(503).json({ message: 'Unable to connect to MySQL. Check the backend .env file.' });
   }
 
+  if (error.code === 'ER_DUP_ENTRY') {
+    return res.status(409).json({ message: 'That value is already in use.' });
+  }
+
   res.status(500).json({ message: 'Something went wrong on the server.' });
 }
 

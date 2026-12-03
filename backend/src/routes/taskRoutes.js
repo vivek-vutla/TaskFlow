@@ -8,11 +8,15 @@ import {
   updateTask,
   updateTaskStatus,
 } from '../controllers/taskController.js';
+import { addComment, deleteComment, getComments } from '../controllers/commentController.js';
 
 const router = Router();
 
 router.get('/', getTasks);
 router.get('/stats', getTaskStats);
+router.get('/:id/comments', getComments);
+router.post('/:id/comments', addComment);
+router.delete('/:id/comments/:commentId', deleteComment);
 router.get('/:id', getTaskById);
 router.post('/', createTask);
 router.put('/:id', updateTask);

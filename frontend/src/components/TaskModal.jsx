@@ -8,18 +8,26 @@ const initialTask = {
   deadline: '',
   priority: 'medium',
   status: 'pending',
+  assignee_id: '',
+  reminder_at: '',
 };
 
-export default function TaskModal({ task, open, onClose, onSave, saving }) {
+export default function TaskModal({ task, open, onClose, onSave, saving, users = [], currentUser }) {
   const [form, setForm] = useState(initialTask);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      setForm(task ? { ...initialTask, ...task, deadline: task.deadline?.slice(0, 10) || '' } : initialTask);
+      setForm(task ? {
+        ...initialTask,
+        ...task,
+        deadline: task.deadline?.slice(0, 10) || '',
+        reminder_at: task.reminder_at?.replace(' ', 'T').slice(0, 16) || '',
+        assignee_id: task.assignee_id || '',
+      } : { ...initialTask, assignee_id: currentUser?.id || '' });
       setError('');
     }
-  }, [task, open]);
+  }, [task, open, currentUser]);
 
   if (!open) return null;
 
@@ -31,7 +39,13 @@ export default function TaskModal({ task, open, onClose, onSave, saving }) {
       setError('Give your task a short, clear title.');
       return;
     }
-    await onSave({ ...form, title: form.title.trim(), description: form.description.trim() });
+    await onSave({
+      ...form,
+      title: form.title.trim(),
+      description: form.description.trim(),
+      assignee_id: form.assignee_id ? Number(form.assignee_id) : null,
+      reminder_at: form.reminder_at || null,
+    });
   }
 
   return (
@@ -78,6 +92,17 @@ export default function TaskModal({ task, open, onClose, onSave, saving }) {
               <select id="status" name="status" value={form.status} onChange={update}>
                 <option value="pending">To do</option><option value="in_progress">In progress</option><option value="completed">Completed</option>
               </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="assignee_id">Assign to</label>
+              <select id="assignee_id" name="assignee_id" value={form.assignee_id} onChange={update}>
+                <option value="">Unassigned</option>
+                {users.map((user) => <option value={user.id} key={user.id}>{user.name}{user.id === currentUser?.id ? ' (me)' : ''}</option>)}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="reminder_at">Reminder</label>
+              <input id="reminder_at" name="reminder_at" type="datetime-local" value={form.reminder_at || ''} onChange={update} />
             </div>
           </div>
 

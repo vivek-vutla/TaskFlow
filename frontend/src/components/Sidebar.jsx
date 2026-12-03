@@ -8,7 +8,9 @@ const links = [
   { id: 'calendar', label: 'Calendar', icon: CalendarDays, disabled: true },
 ];
 
-export default function Sidebar({ open, onClose, activePage, onNavigate }) {
+function initials(name = 'User') { return name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase(); }
+
+export default function Sidebar({ open, onClose, activePage, onNavigate, user, onLogout }) {
   return (
     <>
       <div className={`sidebar-backdrop ${open ? 'show' : ''}`} onClick={onClose} aria-hidden="true" />
@@ -45,10 +47,10 @@ export default function Sidebar({ open, onClose, activePage, onNavigate }) {
             </div>
           </div>
           <button className="sidebar-link" type="button"><Settings size={19} /> Settings</button>
-          <button className="sidebar-link" type="button"><LogOut size={19} /> Log out</button>
+          <button className="sidebar-link" type="button" onClick={onLogout}><LogOut size={19} /> Log out</button>
           <div className="profile-card">
-            <div className="avatar">VM</div>
-            <div><strong>Vivek M.</strong><span>Product team</span></div>
+            <div className="avatar" style={{ background: user?.avatar_color }}>{initials(user?.name)}</div>
+            <div><strong>{user?.name}</strong><span>{user?.email}</span></div>
             <button type="button" aria-label="Profile options">•••</button>
           </div>
         </div>
